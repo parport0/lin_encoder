@@ -1,0 +1,64 @@
+load(":avr.bzl", "avr_toolchain", "avr_binary", "flash_avr_hex", "flashing_config_bit", "flashing_config")
+
+toolchain_type(name = "toolchain_type")
+
+constraint_value(
+    name = "avr_cpu",
+    constraint_setting = "@platforms//cpu:cpu",
+)
+
+platform(
+    name = "avr_platform",
+    constraint_values = [
+        ":avr_cpu",
+        "@platforms//os:none",
+    ],
+)
+
+avr_toolchain(
+    name = "avr_linux",
+    gcc = "/usr/bin/avr-gcc",
+    objcopy = "/usr/bin/avr-objcopy",
+    mcu = "attiny84a",
+)
+
+toolchain(
+    name = "avr_linux_toolchain",
+    exec_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+    target_compatible_with = [
+        ":avr_cpu",
+    ],
+    toolchain = ":avr_linux",
+    toolchain_type = ":toolchain_type",
+)
+
+
+avr_binary(
+    name = "main",
+    srcs = ["main.c"],
+)
+
+flashing_config_bit(
+    name = "avr_programmer_id",
+    build_setting_default = "stk500v1",
+)
+
+flashing_config_bit(
+    name = "avr_serial",
+    build_setting_default = "/dev/ttyACM0",
+)
+
+flashing_config(
+    name = "avr_programmer",
+    avr_programmer_id = ":avr_programmer_id",
+    avr_serial = ":avr_serial"
+)
+
+flash_avr_hex(
+    name = "flash",
+    srcs = ":main",
+    programmer = ":avr_programmer",
+)

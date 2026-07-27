@@ -1,0 +1,1 @@
+build --platforms=//:avr_platform
